@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tài Liệu Đại Học - Hệ Thống Lưu Trữ Thông Minh</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Tùy chỉnh thanh cuộn */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-700">
+
+    <!-- ================= MÀN HÌNH ĐĂNG NHẬP / CHỌN CHẾ ĐỘ ================= -->
+    <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-indigo-50 via-white to-rose-50">
+        <div class="max-w-md w-full bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden fade-in">
+            <!-- Header Banner -->
+            <div class="bg-gradient-to-r from-indigo-600 to-blue-600 p-8 text-center text-white relative overflow-hidden">
+                <div class="absolute -right-6 -top-6 w-28 h-28 bg-white/10 rounded-full blur-xl"></div>
+                <div class="absolute -left-6 -bottom-6 w-24 h-24 bg-white/10 rounded-full blur-lg"></div>
+                <div class="w-16 h-16 bg-white/20 backdrop-blur-md rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-inner">
+                    <i class="fa-solid fa-graduation-cap text-3xl text-white"></i>
+                </div>
+                <h1 class="text-2xl font-bold tracking-tight">TÀI LIỆU ĐẠI HỌC</h1>
+                <p class="text-indigo-100 text-sm mt-1">Kho lưu trữ học tập & nghiên cứu cá nhân</p>
+            </div>
+
+            <!-- Form / Options -->
+            <div class="p-6 sm:p-8 space-y-6">
+                <!-- Tài khoản chính (Admin) -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
+                        1. Tài khoản chính (Quản trị viên - Toàn quyền)
+                    </label>
+                    <form id="admin-login-form" class="space-y-3">
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                <i class="fa-regular fa-envelope"></i>
+                            </span>
+                            <input type="email" id="admin-email-input" required
+                                placeholder="Nhập email của bạn..."
+                                class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
+                        </div>
+                        <p id="saved-email-hint" class="text-xs text-slate-500 hidden">
+                            <i class="fa-solid fa-lock text-amber-500 mr-1"></i>
+                            Email quản trị đã khóa cố định: <span id="hint-email-text" class="font-semibold text-indigo-600"></span>
+                        </p>
+                        <p id="first-time-hint" class="text-[11px] text-amber-600 bg-amber-50 p-2.5 rounded-lg border border-amber-200 hidden">
+                            <i class="fa-solid fa-circle-info mr-1"></i>
+                            Hệ thống chưa có quản trị viên. Email bạn nhập lần đầu này sẽ được khóa cố định làm Tài khoản chính duy nhất!
+                        </p>
+                        <button type="submit" id="admin-submit-btn"
+                            class="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-medium rounded-xl shadow-md shadow-indigo-200 transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-shield-halved"></i>
+                            <span>Truy cập Tài khoản chính</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Divider -->
+                <div class="relative flex py-1 items-center">
+                    <div class="flex-grow border-t border-slate-200"></div>
+                    <span class="flex-shrink mx-4 text-xs text-slate-400 font-medium">HOẶC</span>
+                    <div class="flex-grow border-t border-slate-200"></div>
+                </div>
+
+                <!-- Tài khoản khách (Guest) -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
+                        2. Chế độ Khách (Không cần đăng nhập)
+                    </label>
+                    <button id="guest-login-btn" type="button"
+                        class="w-full py-3 px-4 bg-white hover:bg-slate-50 active:scale-[0.99] text-slate-700 font-medium rounded-xl border-2 border-slate-200 hover:border-slate-300 transition-all flex items-center justify-center gap-2">
+                        <i class="fa-regular fa-eye text-slate-500"></i>
+                        <span>Vào nhanh với Chế độ Khách</span>
+                    </button>
+                    <p class="text-[11px] text-slate-400 text-center mt-2">
+                        * Khách có thể xem và tải xuống tài liệu nhưng không thể chỉnh sửa hoặc xóa.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= GIAO DIỆN CHÍNH (APP DASHBOARD) ================= -->
+    <div id="app-screen" class="hidden min-h-screen flex flex-col">
+        <!-- Top Navigation Bar -->
+        <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+                <!-- Logo & Title -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="navigateToRoot()">
+                    <div class="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center text-white shadow-sm">
+                        <i class="fa-solid fa-book-open-reader text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-slate-800 text-base sm:text-lg leading-tight">TÀI LIỆU ĐẠI HỌC</h1>
+                        <p class="text-[11px] text-slate-500 hidden sm:block">Hệ thống phân loại đa cấp thông minh</p>
+                    </div>
+                </div>
+
+                <!-- Search Bar (Desktop & Tablet) -->
+                <div class="flex-1 max-w-md hidden md:block">
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                        <input type="text" id="search-input" placeholder="Tìm kiếm thư mục hoặc tài liệu..."
+                            class="w-full pl-10 pr-4 py-2 bg-slate-100 border-transparent focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 rounded-xl text-sm transition-all outline-none">
+                    </div>
+                </div>
+
+                <!-- User Role Badge & Switcher -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <div id="role-badge" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium border">
+                        <!-- Rendered by JS -->
+                    </div>
+                    <button onclick="logout()" title="Chuyển đổi tài khoản"
+                        class="p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Search Bar -->
+            <div class="px-4 pb-3 md:hidden">
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                    <input type="text" id="search-input-mobile" placeholder="Tìm kiếm tài liệu..."
+                        class="w-full pl-10 pr-4 py-2 bg-slate-100 rounded-xl text-sm outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500">
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col">
+            
+            <!-- 2 NGĂN CHÍNH (MAIN TABS: ĐẠI CƯƠNG & CHUYÊN NGÀNH NGÔN NGỮ TRUNG) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                <!-- Ngăn 1: Đại Cương -->
+                <button id="tab-daicuong" onclick="switchCategory('daicuong')"
+                    class="group relative p-5 rounded-2xl border-2 text-left transition-all flex items-center gap-4 bg-white shadow-sm hover:shadow-md">
+                    <div class="w-12 h-12 rounded-xl flex items-center justify-center text-xl transition-colors shrink-0" id="icon-daicuong">
+                        <i class="fa-solid fa-layer-group"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between">
+                            <h2 class="font-bold text-base sm:text-lg truncate">ĐẠI CƯƠNG</h2>
+                            <span id="count-daicuong" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">0 mục</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-0.5 truncate">Triết học, Pháp luật, Tin học, Kỹ năng...</p>
+                    </div>
+                </button>
+
+                <!-- Ngăn 2: Chuyên Ngành Ngôn Ngữ Trung -->
+                <button id="tab-ngonngutrung" onclick="switchCategory('ngonngutrung')"
+                    class="group relative p-5 rounded-2xl border-2 text-left transition-all flex items-center gap-4 bg-white shadow-sm hover:shadow-md">
+                    <div class="w-12 h-12 rounded-xl flex items-center justify-center text-xl transition-colors shrink-0" id="icon-ngonngutrung">
+                        <i class="fa-solid fa-language"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between">
+                            <h2 class="font-bold text-base sm:text-lg truncate">CHUYÊN NGÀNH NGÔN NGỮ TRUNG</h2>
+                            <span id="count-ngonngutrung" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">0 mục</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-0.5 truncate">Hán ngữ, Nghe nói đọc viết, Biên phiên dịch, HSK...</p>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Thanh điều hướng Breadcrumb & Nút Thao Tác (Chỉ hiện nút thêm khi là Admin) -->
+            <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-sm mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <!-- Breadcrumb Path -->
+                <nav id="breadcrumb-nav" class="flex items-center flex-wrap gap-1.5 text-sm font-medium text-slate-600">
+                    <!-- Rendered dynamically -->
+                </nav>
+
+                <!-- Admin Action Buttons -->
+                <div id="admin-controls" class="flex items-center gap-2.5 shrink-0">
+                    <button onclick="openCreateFolderModal()"
+                        class="flex-1 sm:flex-initial px-4 py-2 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 rounded-xl text-sm font-medium transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-folder-plus text-amber-600"></i>
+                        <span>Tạo ngăn / thư mục</span>
+                    </button>
+                    <button onclick="openUploadFileModal()"
+                        class="flex-1 sm:flex-initial px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-medium shadow-sm shadow-indigo-200 transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <span>Tải tài liệu lên</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Khu vực hiển thị nội dung (Thư mục con & Tệp tin) -->
+            <div id="content-area" class="flex-1">
+                <!-- Nút quay lại thư mục trước nếu đang ở thư mục con -->
+                <div id="back-button-wrapper" class="hidden mb-4">
+                    <button onclick="navigateUp()" class="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-indigo-600 bg-white px-3.5 py-2 rounded-xl border border-slate-200 shadow-sm transition-colors">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span>Quay lại thư mục trước</span>
+                    </button>
+                </div>
+
+                <!-- Grid hiển thị các ngăn/thư mục và file -->
+                <div id="items-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                    <!-- Items rendered here -->
+                </div>
+
+                <!-- Empty State -->
+                <div id="empty-state" class="hidden bg-white rounded-3xl border border-dashed border-slate-300 p-12 text-center my-4">
+                    <div class="w-16 h-16 bg-slate-100 text-slate-400 rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl">
+                        <i class="fa-regular fa-folder-open"></i>
+                    </div>
+                    <h3 class="text-base font-semibold text-slate-700">Ngăn này hiện đang trống</h3>
+                    <p id="empty-state-desc" class="text-sm text-slate-500 mt-1 max-w-md mx-auto">
+                        Bạn có thể tạo thêm các thư mục môn học hoặc tải trực tiếp tài liệu (PDF, Word, Slide, Hình ảnh, Ghi chú...) vào đây.
+                    </p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ================= MODALS (HỘP THOẠI TƯƠNG TÁC) ================= -->
+
+    <!-- 1. Modal Tạo Thư Mục / Ngăn Mới -->
+    <div id="folder-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-folder-plus text-amber-500"></i>
+                    <span id="folder-modal-title">Tạo ngăn / thư mục mới</span>
+                </h3>
+                <button onclick="closeModal('folder-modal')" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form id="folder-form" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Tên ngăn / thư mục</label>
+                    <input type="text" id="folder-name-input" required placeholder="VD: Giáo trình Hán ngữ 1, Triết học Mác - Lênin..."
+                        class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Ghi chú mô tả (tùy chọn)</label>
+                    <input type="text" id="folder-desc-input" placeholder="VD: Tài liệu học kỳ 1, Đề cương ôn thi..."
+                        class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('folder-modal')" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl">Hủy</button>
+                    <button type="submit" class="px-5 py-2 text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-sm">Lưu thư mục</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. Modal Khung Tải Tài Liệu Lên (Upload Frame) -->
+    <div id="upload-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-cloud-arrow-up text-indigo-600"></i>
+                    <span>Khung Tải Tài Liệu Lên</span>
+                </h3>
+                <button onclick="closeModal('upload-modal')" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Tabs chọn hình thức tải lên -->
+            <div class="flex bg-slate-100 p-1 rounded-xl mb-4 text-xs font-semibold">
+                <button type="button" id="upload-mode-file" onclick="setUploadMode('file')" class="flex-1 py-2 rounded-lg bg-white text-indigo-600 shadow-sm transition-all">
+                    <i class="fa-solid fa-file-arrow-up mr-1"></i> Chọn tệp từ máy
+                </button>
+                <button type="button" id="upload-mode-link" onclick="setUploadMode('link')" class="flex-1 py-2 rounded-lg text-slate-600 hover:text-slate-800 transition-all">
+                    <i class="fa-solid fa-link mr-1"></i> Dán Link / Ghi chú
+                </button>
+            </div>
+
+            <form id="upload-form" class="space-y-4">
+                <!-- Mode 1: Khung kéo thả / chọn tệp từ thiết bị -->
+                <div id="dropzone-section">
+                    <label for="file-input" id="dropzone-box"
+                        class="flex flex-col items-center justify-center w-full h-40 border-2 border-dashed border-indigo-300 rounded-2xl cursor-pointer bg-indigo-50/40 hover:bg-indigo-50 transition-colors p-4 text-center">
+                        <div class="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center mb-2">
+                            <i class="fa-solid fa-file-circle-plus text-xl"></i>
+                        </div>
+                        <p class="text-sm font-medium text-slate-700" id="selected-file-name">Nhấn để chọn tệp hoặc kéo thả vào khung này</p>
+                        <p class="text-xs text-slate-400 mt-1">Hỗ trợ PDF, Word, Excel, PowerPoint, Ảnh, Audio... (Tối đa 750KB/tệp trực tiếp hoặc dùng Link Drive cho tệp lớn)</p>
+                        <input id="file-input" type="file" multiple class="hidden" onchange="handleFileSelect(event)">
+                    </label>
+                </div>
+
+                <!-- Mode 2: Thêm liên kết Google Drive / Tài liệu online / Ghi chú nhanh -->
+                <div id="link-section" class="hidden space-y-3">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Tên tài liệu / Ghi chú</label>
+                        <input type="text" id="link-title-input" placeholder="VD: Link Drive tổng hợp từ vựng HSK 4"
+                            class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Đường dẫn (URL) hoặc Nội dung ghi chú</label>
+                        <textarea id="link-url-input" rows="3" placeholder="Dán đường dẫn Google Drive, Youtube bài giảng hoặc nội dung ghi chú tại đây..."
+                            class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
+                    </div>
+                </div>
+
+                <!-- Ghi chú chung cho tài liệu -->
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Chú thích thêm (tùy chọn)</label>
+                    <input type="text" id="file-note-input" placeholder="VD: Chương 1 - Ngữ âm tiếng Trung"
+                        class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('upload-modal')" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl">Hủy</button>
+                    <button type="submit" id="upload-submit-btn" class="px-5 py-2 text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-sm flex items-center gap-2">
+                        <i class="fa-solid fa-check"></i>
+                        <span>Hoàn tất tải lên</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. Modal Xem Chi Tiết / Xem Trước Tài Liệu -->
+    <div id="preview-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl fade-in overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div id="preview-icon" class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-file-lines"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 id="preview-title" class="font-bold text-slate-800 truncate">Tên tài liệu</h3>
+                        <p id="preview-meta" class="text-xs text-slate-500">Thông tin tệp</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('preview-modal')" class="text-slate-400 hover:text-slate-600 p-2 rounded-lg hover:bg-slate-200/50">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            
+            <div id="preview-body" class="p-6 overflow-y-auto flex-1 bg-slate-100/50 flex flex-col items-center justify-center min-h-[250px]">
+                <!-- Dynamic preview content -->
+            </div>
+
+            <div class="px-6 py-3.5 border-t border-slate-200 bg-white flex items-center justify-between">
+                <span id="preview-note" class="text-xs text-slate-500 italic truncate max-w-md"></span>
+                <div class="flex items-center gap-2">
+                    <button onclick="closeModal('preview-modal')" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl">Đóng</button>
+                    <a id="preview-download-btn" href="#" download class="px-4 py-2 text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-sm flex items-center gap-2">
+                        <i class="fa-solid fa-download"></i>
+                        <span>Tải xuống / Mở</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Custom Confirm / Alert Toast Modal -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl fade-in text-center">
+            <div class="w-12 h-12 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto mb-3 text-xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-800">Xác nhận xóa?</h3>
+            <p id="confirm-text" class="text-sm text-slate-500 mt-1 mb-5">Hành động này sẽ xóa mục này và toàn bộ tài liệu bên trong.</p>
+            <div class="flex gap-2 justify-center">
+                <button onclick="closeModal('confirm-modal')" class="flex-1 py-2.5 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl">Hủy bỏ</button>
+                <button id="confirm-yes-btn" class="flex-1 py-2.5 text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-sm">Xóa vĩnh viễn</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-800 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 text-sm font-medium">
+            <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400"></i>
+            <span id="toast-message">Thông báo</span>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        /**
+         * HỆ THỐNG QUẢN LÝ TÀI LIỆU ĐẠI HỌC (ĐỒNG BỘ ĐÁM MÂY THỜI GIAN THỰC)
+         * - Lưu trữ toàn bộ cấu trúc thư mục & tài liệu lên Cloud Database công khai của ứng dụng
+         *   để người dùng khác truy cập chế độ Khách có thể xem và tải xuống ngay lập tức.
+         * - Tài khoản chính được khóa cố định 1 email duy nhất trên hệ thống.
+         */
+
+        // ================= KHỞI TẠO FIREBASE =================
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Đường dẫn chuẩn theo quy tắc hệ thống
+        const ITEMS_COLLECTION = collection(db, 'artifacts', appId, 'public', 'data', 'unidocs_items');
+        const CONFIG_DOC_REF = doc(db, 'artifacts', appId, 'public', 'data', 'unidocs_config', 'admin_settings');
+
+        // ================= TRẠNG THÁI ỨNG DỤNG =================
+        let currentUser = null;
+        let currentUserRole = null; // 'admin' | 'guest'
+        let lockedAdminEmail = ''; // Email tài khoản chính cố định trên server
+        let currentCategory = 'daicuong'; // 'daicuong' | 'ngonngutrung'
+        let currentFolderId = null;
+        let allItems = [];
+        let uploadMode = 'file';
+        let pendingDeleteId = null;
+        let unsubscribeItems = null;
+
+        // ================= XÁC THỰC & ĐỒNG BỘ DỮ LIỆU =================
+        async function initCloudSystem() {
+            try {
+                // 1. Đăng nhập xác thực trước khi thực hiện bất kỳ truy vấn nào
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                if (!currentUser) return;
+
+                // 2. Kiểm tra email tài khoản chính cố định đã được thiết lập trên đám mây chưa
+                const configSnap = await getDoc(CONFIG_DOC_REF);
+                if (configSnap.exists() && configSnap.data().adminEmail) {
+                    lockedAdminEmail = configSnap.data().adminEmail.toLowerCase();
+                    document.getElementById('saved-email-hint').classList.remove('hidden');
+                    // Ẩn bớt ký tự email để bảo mật một phần nhưng vẫn nhận diện được
+                    document.getElementById('hint-email-text').textContent = maskEmail(lockedAdminEmail);
+                    document.getElementById('first-time-hint').classList.add('hidden');
+                } else {
+                    document.getElementById('first-time-hint').classList.remove('hidden');
+                }
+
+                // 3. Lắng nghe thay đổi dữ liệu tài liệu theo thời gian thực (Real-time sync)
+                unsubscribeItems = onSnapshot(
+                    ITEMS_COLLECTION,
+                    async (snapshot) => {
+                        allItems = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+
+                        // Tạo thư mục mẫu ban đầu nếu kho dữ liệu đám mây hoàn toàn trống
+                        if (allItems.length === 0 && !sessionStorage.getItem('seeded_cloud')) {
+                            sessionStorage.setItem('seeded_cloud', 'true');
+                            await seedInitialCloudFolders();
+                            return;
+                        }
+
+                        if (currentUserRole) {
+                            renderUI();
+                        }
+                    },
+                    (error) => {
+                        console.error('Lỗi đồng bộ dữ liệu:', error);
+                        showToast('Không thể kết nối máy chủ lưu trữ!', 'error');
+                    }
+                );
+
+            } catch (err) {
+                console.error('Lỗi khởi tạo hệ thống:', err);
+                showToast('Lỗi kết nối dịch vụ xác thực!', 'error');
+            }
+        }
+
+        // Tạo 4 ngăn mẫu ban đầu trên đám mây
+        async function seedInitialCloudFolders() {
+            if (!currentUser) return;
+            const sampleFolders = [
+                {
+                    id: 'folder_dc_1',
+                    parentId: null,
+                    category: 'daicuong',
+                    type: 'folder',
+                    name: 'Triết học Mác - Lênin',
+                    note: 'Giáo trình, slide bài giảng và câu hỏi ôn tập',
+                    createdAt: Date.now() - 3000
+                },
+                {
+                    id: 'folder_dc_2',
+                    parentId: null,
+                    category: 'daicuong',
+                    type: 'folder',
+                    name: 'Pháp luật đại cương',
+                    note: 'Tài liệu tham khảo và đề thi mẫu',
+                    createdAt: Date.now() - 2000
+                },
+                {
+                    id: 'folder_nnt_1',
+                    parentId: null,
+                    category: 'ngonngutrung',
+                    type: 'folder',
+                    name: 'Giáo trình Hán ngữ (Quyển 1 - 6)',
+                    note: 'File PDF sách giáo khoa và file nghe MP3',
+                    createdAt: Date.now() - 1000
+                },
+                {
+                    id: 'folder_nnt_2',
+                    parentId: null,
+                    category: 'ngonngutrung',
+                    type: 'folder',
+                    name: 'Luyện thi HSK & HSKK',
+                    note: 'Tổng hợp từ vựng, ngữ pháp và bộ đề thi thử',
+                    createdAt: Date.now()
+                }
+            ];
+
+            for (const folder of sampleFolders) {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'unidocs_items', folder.id), folder);
+            }
+        }
+
+        // Xóa đệ quy trên Cloud Firestore
+        async function deleteItemRecursiveCloud(id) {
+            if (!currentUser) return;
+            const children = allItems.filter(item => item.parentId === id);
+            for (const child of children) {
+                await deleteItemRecursiveCloud(child.id);
+            }
+            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'unidocs_items', id));
+        }
+
+        // ================= XỬ LÝ ĐĂNG NHẬP & KHÓA 1 TÀI KHOẢN CHÍNH =================
+        function initAuthScreen() {
+            document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                if (!currentUser) {
+                    showToast('Đang kết nối máy chủ, vui lòng thử lại sau giây lát...', 'error');
+                    return;
+                }
+
+                const inputEmail = document.getElementById('admin-email-input').value.trim().toLowerCase();
+                if (!inputEmail) return;
+
+                const submitBtn = document.getElementById('admin-submit-btn');
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Đang kiểm tra...</span>`;
+
+                try {
+                    // Kiểm tra lại mới nhất trên server để tránh ghi đè nếu có người khác vừa đăng ký
+                    const freshSnap = await getDoc(CONFIG_DOC_REF);
+                    if (freshSnap.exists() && freshSnap.data().adminEmail) {
+                        lockedAdminEmail = freshSnap.data().adminEmail.toLowerCase();
+                    }
+
+                    if (!lockedAdminEmail) {
+                        // Khóa cố định email này làm tài khoản chính duy nhất trên hệ thống
+                        await setDoc(CONFIG_DOC_REF, {
+                            adminEmail: inputEmail,
+                            lockedAt: Date.now(),
+                            ownerUid: currentUser.uid
+                        });
+                        lockedAdminEmail = inputEmail;
+                        document.getElementById('saved-email-hint').classList.remove('hidden');
+                        document.getElementById('hint-email-text').textContent = maskEmail(lockedAdminEmail);
+                        document.getElementById('first-time-hint').classList.add('hidden');
+
+                        enterApp('admin', lockedAdminEmail);
+                        showToast('Đã khóa cố định email của bạn làm Tài khoản chính duy nhất!');
+                    } else if (inputEmail === lockedAdminEmail) {
+                        enterApp('admin', lockedAdminEmail);
+                        showToast('Đăng nhập Tài khoản chính thành công!');
+                    } else {
+                        showToast('Từ chối truy cập! Hệ thống chỉ chấp nhận 1 email Tài khoản chính duy nhất.', 'error');
+                    }
+                } catch (err) {
+                    console.error('Lỗi xác thực admin:', err);
+                    showToast('Có lỗi xảy ra khi kiểm tra tài khoản!', 'error');
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = `<i class="fa-solid fa-shield-halved"></i> <span>Truy cập Tài khoản chính</span>`;
+                }
+            });
+
+            // Nút vào chế độ khách
+            document.getElementById('guest-login-btn').addEventListener('click', () => {
+                enterApp('guest', 'Khách tham quan');
+                showToast('Đang xem kho tài liệu công khai ở Chế độ Khách');
+            });
+        }
+
+        function enterApp(role, label) {
+            currentUserRole = role;
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('app-screen').classList.remove('hidden');
+
+            const badge = document.getElementById('role-badge');
+            const adminControls = document.getElementById('admin-controls');
+
+            if (role === 'admin') {
+                badge.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200';
+                badge.innerHTML = `<i class="fa-solid fa-crown text-amber-500"></i> <span class="truncate max-w-[140px] sm:max-w-[220px]">${escapeHTML(label)}</span>`;
+                adminControls.classList.remove('hidden');
+            } else {
+                badge.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200';
+                badge.innerHTML = `<i class="fa-regular fa-eye"></i> <span>Chế độ Khách</span>`;
+                adminControls.classList.add('hidden');
+            }
+
+            renderUI();
+        }
+
+        function logout() {
+            currentUserRole = null;
+            document.getElementById('admin-email-input').value = '';
+            document.getElementById('app-screen').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+        }
+
+        // ================= ĐIỀU HƯỚNG & HIỂN THỊ GIAO DIỆN =================
+        window.switchCategory = function(category) {
+            currentCategory = category;
+            currentFolderId = null;
+            document.getElementById('search-input').value = '';
+            document.getElementById('search-input-mobile').value = '';
+            renderUI();
+        };
+
+        window.navigateToRoot = function() {
+            currentFolderId = null;
+            renderUI();
+        };
+
+        window.openFolder = function(folderId) {
+            currentFolderId = folderId;
+            document.getElementById('search-input').value = '';
+            document.getElementById('search-input-mobile').value = '';
+            renderUI();
+        };
+
+        window.navigateUp = function() {
+            if (!currentFolderId) return;
+            const currentFolder = allItems.find(i => i.id === currentFolderId);
+            currentFolderId = currentFolder ? currentFolder.parentId : null;
+            renderUI();
+        };
+
+        function renderUI() {
+            updateCategoryTabs();
+            updateBreadcrumb();
+            renderItemsGrid();
+        }
+
+        function updateCategoryTabs() {
+            const tabDC = document.getElementById('tab-daicuong');
+            const iconDC = document.getElementById('icon-daicuong');
+            const tabNNT = document.getElementById('tab-ngonngutrung');
+            const iconNNT = document.getElementById('icon-ngonngutrung');
+
+            const countDC = allItems.filter(i => i.category === 'daicuong').length;
+            const countNNT = allItems.filter(i => i.category === 'ngonngutrung').length;
+            document.getElementById('count-daicuong').textContent = `${countDC} mục`;
+            document.getElementById('count-ngonngutrung').textContent = `${countNNT} mục`;
+
+            if (currentCategory === 'daicuong') {
+                tabDC.className = 'group relative p-5 rounded-2xl border-2 border-indigo-600 bg-indigo-50/40 text-left transition-all flex items-center gap-4 shadow-sm';
+                iconDC.className = 'w-12 h-12 rounded-xl flex items-center justify-center text-xl bg-indigo-600 text-white shrink-0';
+
+                tabNNT.className = 'group relative p-5 rounded-2xl border-2 border-slate-200 hover:border-rose-300 bg-white text-left transition-all flex items-center gap-4';
+                iconNNT.className = 'w-12 h-12 rounded-xl flex items-center justify-center text-xl bg-rose-50 text-rose-600 group-hover:bg-rose-100 shrink-0';
+            } else {
+                tabNNT.className = 'group relative p-5 rounded-2xl border-2 border-rose-600 bg-rose-50/40 text-left transition-all flex items-center gap-4 shadow-sm';
+                iconNNT.className = 'w-12 h-12 rounded-xl flex items-center justify-center text-xl bg-rose-600 text-white shrink-0';
+
+                tabDC.className = 'group relative p-5 rounded-2xl border-2 border-slate-200 hover:border-indigo-300 bg-white text-left transition-all flex items-center gap-4';
+                iconDC.className = 'w-12 h-12 rounded-xl flex items-center justify-center text-xl bg-indigo-50 text-indigo-600 group-hover:bg-indigo-100 shrink-0';
+            }
+        }
+
+        function updateBreadcrumb() {
+            const nav = document.getElementById('breadcrumb-nav');
+            const rootName = currentCategory === 'daicuong' ? 'Đại Cương' : 'Chuyên Ngành Ngôn Ngữ Trung';
+            const rootColor = currentCategory === 'daicuong' ? 'text-indigo-600' : 'text-rose-600';
+
+            const path = [];
+            let tempId = currentFolderId;
+            while (tempId) {
+                const folder = allItems.find(i => i.id === tempId);
+                if (folder) {
+                    path.unshift(folder);
+                    tempId = folder.parentId;
+                } else {
+                    break;
+                }
+            }
+
+            let html = `
+                <button onclick="navigateToRoot()" class="flex items-center gap-1.5 hover:underline ${rootColor} font-semibold">
+                    <i class="fa-solid fa-house text-xs"></i>
+                    <span>${rootName}</span>
+                </button>
+            `;
+
+            path.forEach((folder, idx) => {
+                const isLast = idx === path.length - 1;
+                html += `
+                    <i class="fa-solid fa-chevron-right text-[10px] text-slate-400 mx-1"></i>
+                    <button onclick="openFolder('${folder.id}')" class="${isLast ? 'text-slate-800 font-bold' : 'text-slate-600 hover:text-indigo-600'} truncate max-w-[160px] sm:max-w-[240px]">
+                        ${escapeHTML(folder.name)}
+                    </button>
+                `;
+            });
+
+            nav.innerHTML = html;
+
+            const backBtn = document.getElementById('back-button-wrapper');
+            if (currentFolderId) {
+                backBtn.classList.remove('hidden');
+            } else {
+                backBtn.classList.add('hidden');
+            }
+        }
+
+        function renderItemsGrid(searchQuery = '') {
+            const grid = document.getElementById('items-grid');
+            const emptyState = document.getElementById('empty-state');
+            grid.innerHTML = '';
+
+            let filteredItems = [];
+            if (searchQuery.trim() !== '') {
+                const q = searchQuery.toLowerCase();
+                filteredItems = allItems.filter(i =>
+                    i.category === currentCategory &&
+                    (i.name.toLowerCase().includes(q) || (i.note && i.note.toLowerCase().includes(q)))
+                );
+            } else {
+                filteredItems = allItems.filter(i =>
+                    i.category === currentCategory && i.parentId === currentFolderId
+                );
+            }
+
+            filteredItems.sort((a, b) => {
+                if (a.type === 'folder' && b.type !== 'folder') return -1;
+                if (a.type !== 'folder' && b.type === 'folder') return 1;
+                return b.createdAt - a.createdAt;
+            });
+
+            if (filteredItems.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            } else {
+                emptyState.classList.add('hidden');
+            }
+
+            filteredItems.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'group bg-white rounded-2xl border border-slate-200 hover:border-indigo-300 hover:shadow-md transition-all p-4 flex flex-col justify-between relative fade-in';
+
+                const isFolder = item.type === 'folder';
+                const childCount = isFolder ? allItems.filter(c => c.parentId === item.id).length : 0;
+                const iconInfo = getFileIconInfo(item);
+
+                const deleteBtnHTML = currentUserRole === 'admin' ? `
+                    <button onclick="event.stopPropagation(); confirmDelete('${item.id}', '${escapeHTML(item.name)}')" title="Xóa mục này"
+                        class="opacity-100 sm:opacity-0 group-hover:opacity-100 p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all">
+                        <i class="fa-solid fa-trash-can text-sm"></i>
+                    </button>
+                ` : '';
+
+                card.innerHTML = `
+                    <div class="cursor-pointer" onclick="${isFolder ? `openFolder('${item.id}')` : `previewItem('${item.id}')`}">
+                        <div class="flex items-start justify-between gap-2 mb-3">
+                            <div class="w-11 h-11 rounded-xl ${iconInfo.bg} ${iconInfo.text} flex items-center justify-center text-xl shrink-0">
+                                <i class="${iconInfo.icon}"></i>
+                            </div>
+                            ${deleteBtnHTML}
+                        </div>
+                        <h4 class="font-semibold text-slate-800 text-sm sm:text-base line-clamp-2 group-hover:text-indigo-600 transition-colors" title="${escapeHTML(item.name)}">
+                            ${escapeHTML(item.name)}
+                        </h4>
+                        <p class="text-xs text-slate-500 mt-1 line-clamp-2 min-h-[16px]">
+                            ${item.note ? escapeHTML(item.note) : (isFolder ? 'Nhấn để mở ngăn tài liệu' : 'Nhấn để xem hoặc tải về')}
+                        </p>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+                        <span>${isFolder ? `${childCount} mục bên trong` : formatFileSize(item.fileSize)}</span>
+                        <span class="font-medium ${isFolder ? 'text-amber-600' : 'text-indigo-600'}">
+                            ${isFolder ? 'Mở ngăn <i class="fa-solid fa-arrow-right ml-0.5"></i>' : 'Xem tài liệu'}
+                        </span>
+                    </div>
+                `;
+
+                grid.appendChild(card);
+            });
+        }
+
+        // ================= TẠO THƯ MỤC & TẢI TÀI LIỆU LÊN ĐÁM MÂY =================
+        window.openCreateFolderModal = function() {
+            if (currentUserRole !== 'admin') return;
+            document.getElementById('folder-name-input').value = '';
+            document.getElementById('folder-desc-input').value = '';
+            document.getElementById('folder-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('folder-name-input').focus(), 100);
+        };
+
+        document.getElementById('folder-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser || currentUserRole !== 'admin') return;
+            const name = document.getElementById('folder-name-input').value.trim();
+            const note = document.getElementById('folder-desc-input').value.trim();
+            if (!name) return;
+
+            const folderId = 'folder_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5);
+            const newFolder = {
+                parentId: currentFolderId,
+                category: currentCategory,
+                type: 'folder',
+                name: name,
+                note: note,
+                createdAt: Date.now()
+            };
+
+            try {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'unidocs_items', folderId), newFolder);
+                closeModal('folder-modal');
+                showToast(`Đã tạo ngăn "${name}" lên đám mây!`);
+            } catch (err) {
+                console.error(err);
+                showToast('Lỗi khi tạo thư mục!', 'error');
+            }
+        });
+
+        window.openUploadFileModal = function() {
+            if (currentUserRole !== 'admin') return;
+            setUploadMode('file');
+            document.getElementById('file-input').value = '';
+            document.getElementById('selected-file-name').textContent = 'Nhấn để chọn tệp hoặc kéo thả vào khung này';
+            document.getElementById('link-title-input').value = '';
+            document.getElementById('link-url-input').value = '';
+            document.getElementById('file-note-input').value = '';
+            document.getElementById('upload-modal').classList.remove('hidden');
+        };
+
+        window.setUploadMode = function(mode) {
+            uploadMode = mode;
+            const btnFile = document.getElementById('upload-mode-file');
+            const btnLink = document.getElementById('upload-mode-link');
+            const secFile = document.getElementById('dropzone-section');
+            const secLink = document.getElementById('link-section');
+
+            if (mode === 'file') {
+                btnFile.className = 'flex-1 py-2 rounded-lg bg-white text-indigo-600 shadow-sm transition-all';
+                btnLink.className = 'flex-1 py-2 rounded-lg text-slate-600 hover:text-slate-800 transition-all';
+                secFile.classList.remove('hidden');
+                secLink.classList.add('hidden');
+            } else {
+                btnLink.className = 'flex-1 py-2 rounded-lg bg-white text-indigo-600 shadow-sm transition-all';
+                btnFile.className = 'flex-1 py-2 rounded-lg text-slate-600 hover:text-slate-800 transition-all';
+                secLink.classList.remove('hidden');
+                secFile.classList.add('hidden');
+            }
+        };
+
+        window.handleFileSelect = function(event) {
+            const files = event.target.files;
+            if (files.length === 1) {
+                document.getElementById('selected-file-name').innerHTML = `<span class="text-indigo-600 font-semibold">${escapeHTML(files[0].name)}</span> (${formatFileSize(files[0].size)})`;
+            } else if (files.length > 1) {
+                document.getElementById('selected-file-name').innerHTML = `<span class="text-indigo-600 font-semibold">Đã chọn ${files.length} tệp tin</span>`;
+            }
+        };
+
+        const dropzoneBox = document.getElementById('dropzone-box');
+        dropzoneBox.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropzoneBox.classList.add('border-indigo-600', 'bg-indigo-100/60');
+        });
+        dropzoneBox.addEventListener('dragleave', () => {
+            dropzoneBox.classList.remove('border-indigo-600', 'bg-indigo-100/60');
+        });
+        dropzoneBox.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropzoneBox.classList.remove('border-indigo-600', 'bg-indigo-100/60');
+            if (e.dataTransfer.files.length > 0) {
+                document.getElementById('file-input').files = e.dataTransfer.files;
+                handleFileSelect({ target: { files: e.dataTransfer.files } });
+            }
+        });
+
+        // Chuyển đổi File sang chuỗi DataURL để lưu trữ trực tiếp trên Cloud Firestore
+        function readFileAsDataURL(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => reject(reader.error);
+                reader.readAsDataURL(file);
+            });
+        }
+
+        document.getElementById('upload-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser || currentUserRole !== 'admin') return;
+
+            const note = document.getElementById('file-note-input').value.trim();
+            const submitBtn = document.getElementById('upload-submit-btn');
+
+            if (uploadMode === 'file') {
+                const fileInput = document.getElementById('file-input');
+                if (!fileInput.files || fileInput.files.length === 0) {
+                    showToast('Vui lòng chọn ít nhất một tệp tài liệu!', 'error');
+                    return;
+                }
+
+                // Kiểm tra giới hạn kích thước document Firestore (1MB sau khi mã hóa ~ 750KB gốc)
+                for (const file of fileInput.files) {
+                    if (file.size > 750 * 1024) {
+                        showToast(`Tệp "${file.name}" vượt quá 750KB! Vui lòng dùng tab "Dán Link" cho tệp dung lượng lớn.`, 'error');
+                        return;
+                    }
+                }
+
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Đang tải lên...</span>`;
+
+                try {
+                    for (const file of fileInput.files) {
+                        const dataUrl = await readFileAsDataURL(file);
+                        const fileId = 'file_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5);
+                        const newFileItem = {
+                            parentId: currentFolderId,
+                            category: currentCategory,
+                            type: 'file',
+                            name: file.name,
+                            note: note,
+                            fileType: file.type,
+                            fileSize: file.size,
+                            fileDataUrl: dataUrl,
+                            createdAt: Date.now()
+                        };
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'unidocs_items', fileId), newFileItem);
+                    }
+
+                    closeModal('upload-modal');
+                    showToast(`Đã tải lên ${fileInput.files.length} tài liệu lên đám mây!`);
+                } catch (err) {
+                    console.error(err);
+                    showToast('Lỗi khi tải tệp lên đám mây!', 'error');
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = `<i class="fa-solid fa-check"></i> <span>Hoàn tất tải lên</span>`;
+                }
+
+            } else {
+                const title = document.getElementById('link-title-input').value.trim();
+                const content = document.getElementById('link-url-input').value.trim();
+
+                if (!title || !content) {
+                    showToast('Vui lòng nhập tên và đường dẫn/nội dung!', 'error');
+                    return;
+                }
+
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Đang lưu...</span>`;
+
+                try {
+                    const linkId = 'link_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5);
+                    const newLinkItem = {
+                        parentId: currentFolderId,
+                        category: currentCategory,
+                        type: 'link',
+                        name: title,
+                        note: note,
+                        fileType: 'text/link',
+                        fileSize: content.length,
+                        fileData: content,
+                        createdAt: Date.now()
+                    };
+
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'unidocs_items', linkId), newLinkItem);
+                    closeModal('upload-modal');
+                    showToast('Đã lưu liên kết / ghi chú lên đám mây!');
+                } catch (err) {
+                    console.error(err);
+                    showToast('Lỗi khi lưu liên kết!', 'error');
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = `<i class="fa-solid fa-check"></i> <span>Hoàn tất tải lên</span>`;
+                }
+            }
+        });
+
+        // ================= XEM TRƯỚC & TẢI XUỐNG TÀI LIỆU =================
+        let currentObjectUrl = null;
+
+        // Chuyển DataURL thành Blob để xem trước mượt mà (đặc biệt với file PDF trên trình duyệt)
+        function dataURLToBlob(dataURL) {
+            const parts = dataURL.split(';base64,');
+            const contentType = parts[0].split(':')[1];
+            const raw = window.atob(parts[1]);
+            const rawLength = raw.length;
+            const uInt8Array = new Uint8Array(rawLength);
+            for (let i = 0; i < rawLength; ++i) {
+                uInt8Array[i] = raw.charCodeAt(i);
+            }
+            return new Blob([uInt8Array], { type: contentType });
+        }
+
+        window.previewItem = function(id) {
+            const item = allItems.find(i => i.id === id);
+            if (!item) return;
+
+            if (currentObjectUrl) {
+                URL.revokeObjectURL(currentObjectUrl);
+                currentObjectUrl = null;
+            }
+
+            document.getElementById('preview-title').textContent = item.name;
+            document.getElementById('preview-meta').textContent = item.type === 'link'
+                ? 'Liên kết / Ghi chú trực tuyến'
+                : `Dung lượng: ${formatFileSize(item.fileSize)} • Ngày tải lên: ${new Date(item.createdAt).toLocaleDateString('vi-VN')}`;
+            document.getElementById('preview-note').textContent = item.note ? `Ghi chú: ${item.note}` : '';
+
+            const body = document.getElementById('preview-body');
+            const downloadBtn = document.getElementById('preview-download-btn');
+            body.innerHTML = '';
+
+            if (item.type === 'link') {
+                const isUrl = /^https?:\/\//i.test(item.fileData);
+                if (isUrl) {
+                    body.innerHTML = `
+                        <div class="text-center p-6 max-w-md">
+                            <div class="w-16 h-16 bg-indigo-100 text-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl">
+                                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                            </div>
+                            <p class="text-sm text-slate-600 mb-3 break-all bg-white p-3 rounded-xl border border-slate-200">${escapeHTML(item.fileData)}</p>
+                            <a href="${escapeHTML(item.fileData)}" target="_blank" rel="noopener noreferrer"
+                                class="inline-flex items-center gap-2 px-5 py-2.5 bg-indigo-600 text-white text-sm font-medium rounded-xl hover:bg-indigo-700">
+                                <span>Mở liên kết trong tab mới</span>
+                                <i class="fa-solid fa-external-link"></i>
+                            </a>
+                        </div>
+                    `;
+                    downloadBtn.href = item.fileData;
+                    downloadBtn.target = '_blank';
+                    downloadBtn.removeAttribute('download');
+                    downloadBtn.innerHTML = `<i class="fa-solid fa-external-link"></i> <span>Mở liên kết</span>`;
+                } else {
+                    body.innerHTML = `
+                        <div class="w-full bg-white p-5 rounded-xl border border-slate-200 text-sm text-slate-700 whitespace-pre-wrap leading-relaxed max-h-[50vh] overflow-y-auto">${escapeHTML(item.fileData)}</div>
+                    `;
+                    const blob = new Blob([item.fileData], { type: 'text/plain;charset=utf-8' });
+                    currentObjectUrl = URL.createObjectURL(blob);
+                    downloadBtn.href = currentObjectUrl;
+                    downloadBtn.download = `${item.name}.txt`;
+                    downloadBtn.removeAttribute('target');
+                    downloadBtn.innerHTML = `<i class="fa-solid fa-download"></i> <span>Tải tệp ghi chú (.txt)</span>`;
+                }
+            } else if (item.fileDataUrl) {
+                const blob = dataURLToBlob(item.fileDataUrl);
+                currentObjectUrl = URL.createObjectURL(blob);
+                downloadBtn.href = currentObjectUrl;
+                downloadBtn.download = item.name;
+                downloadBtn.removeAttribute('target');
+                downloadBtn.innerHTML = `<i class="fa-solid fa-download"></i> <span>Tải tài liệu về máy</span>`;
+
+                const type = item.fileType || '';
+                if (type.startsWith('image/')) {
+                    body.innerHTML = `<img src="${currentObjectUrl}" alt="${escapeHTML(item.name)}" class="max-h-[55vh] rounded-xl shadow-sm object-contain">`;
+                } else if (type === 'application/pdf') {
+                    body.innerHTML = `<iframe src="${currentObjectUrl}" class="w-full h-[55vh] rounded-xl border border-slate-200"></iframe>`;
+                } else if (type.startsWith('audio/')) {
+                    body.innerHTML = `
+                        <div class="text-center p-6 w-full max-w-md">
+                            <i class="fa-solid fa-headphones text-4xl text-indigo-500 mb-4"></i>
+                            <audio controls src="${currentObjectUrl}" class="w-full"></audio>
+                        </div>
+                    `;
+                } else if (type.startsWith('video/')) {
+                    body.innerHTML = `<video controls src="${currentObjectUrl}" class="max-h-[55vh] rounded-xl w-full"></video>`;
+                } else {
+                    body.innerHTML = `
+                        <div class="text-center p-8">
+                            <div class="w-16 h-16 bg-slate-200 text-slate-600 rounded-2xl flex items-center justify-center mx-auto mb-3 text-3xl">
+                                <i class="fa-solid fa-file-zipper"></i>
+                            </div>
+                            <p class="text-sm font-medium text-slate-700">Tệp tin định dạng ${escapeHTML(item.name.split('.').pop().toUpperCase())}</p>
+                            <p class="text-xs text-slate-500 mt-1">Nhấn nút "Tải tài liệu về máy" bên dưới để mở bằng phần mềm chuyên dụng (Word, Excel, PowerPoint...)</p>
+                        </div>
+                    `;
+                }
+            }
+
+            document.getElementById('preview-modal').classList.remove('hidden');
+        };
+
+        // ================= XÓA MỤC (ADMIN) =================
+        window.confirmDelete = function(id, name) {
+            if (currentUserRole !== 'admin') return;
+            pendingDeleteId = id;
+            document.getElementById('confirm-text').textContent = `Bạn có chắc muốn xóa "${name}" và toàn bộ nội dung bên trong khỏi đám mây?`;
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        };
+
+        document.getElementById('confirm-yes-btn').addEventListener('click', async () => {
+            if (!pendingDeleteId || !currentUser || currentUserRole !== 'admin') return;
+            try {
+                await deleteItemRecursiveCloud(pendingDeleteId);
+                pendingDeleteId = null;
+                closeModal('confirm-modal');
+                showToast('Đã xóa thành công!');
+            } catch (err) {
+                console.error(err);
+                showToast('Lỗi khi xóa mục này!', 'error');
+            }
+        });
+
+        // ================= TÌM KIẾM & TIỆN ÍCH =================
+        document.getElementById('search-input').addEventListener('input', (e) => {
+            renderItemsGrid(e.target.value);
+        });
+        document.getElementById('search-input-mobile').addEventListener('input', (e) => {
+            renderItemsGrid(e.target.value);
+        });
+
+        window.closeModal = function(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        };
+
+        window.logout = logout;
+
+        function maskEmail(email) {
+            const [user, domain] = email.split('@');
+            if (!domain) return email;
+            const visible = user.length <= 2 ? user[0] : user.slice(0, 2);
+            return `${visible}***@${domain}`;
+        }
+
+        function getFileIconInfo(item) {
+            if (item.type === 'folder') {
+                return { icon: 'fa-solid fa-folder', bg: 'bg-amber-100', text: 'text-amber-600' };
+            }
+            if (item.type === 'link') {
+                return { icon: 'fa-solid fa-link', bg: 'bg-emerald-100', text: 'text-emerald-600' };
+            }
+            const name = item.name.toLowerCase();
+            if (name.endsWith('.pdf')) return { icon: 'fa-solid fa-file-pdf', bg: 'bg-rose-100', text: 'text-rose-600' };
+            if (name.endsWith('.doc') || name.endsWith('.docx')) return { icon: 'fa-solid fa-file-word', bg: 'bg-blue-100', text: 'text-blue-600' };
+            if (name.endsWith('.xls') || name.endsWith('.xlsx')) return { icon: 'fa-solid fa-file-excel', bg: 'bg-emerald-100', text: 'text-emerald-600' };
+            if (name.endsWith('.ppt') || name.endsWith('.pptx')) return { icon: 'fa-solid fa-file-powerpoint', bg: 'bg-orange-100', text: 'text-orange-600' };
+            if (name.match(/\.(jpg|jpeg|png|gif|webp)$/)) return { icon: 'fa-solid fa-file-image', bg: 'bg-purple-100', text: 'text-purple-600' };
+            if (name.match(/\.(mp3|wav|ogg)$/)) return { icon: 'fa-solid fa-file-audio', bg: 'bg-pink-100', text: 'text-pink-600' };
+            return { icon: 'fa-solid fa-file-lines', bg: 'bg-indigo-100', text: 'text-indigo-600' };
+        }
+
+        function formatFileSize(bytes) {
+            if (!bytes || bytes === 0) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return str.replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[tag]));
+        }
+
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            document.getElementById('toast-message').textContent = msg;
+
+            if (type === 'error') {
+                icon.className = 'fa-solid fa-circle-exclamation text-rose-400';
+            } else {
+                icon.className = 'fa-solid fa-circle-check text-emerald-400';
+            }
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3500);
+        }
+
+        // ================= KHỞI CHẠY ỨNG DỤNG =================
+        window.onload = async function () {
+            initAuthScreen();
+            await initCloudSystem();
+        };
+    </script>
+</body>
+</html>
